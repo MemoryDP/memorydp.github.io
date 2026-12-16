@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemoryDP: Memory-Augmented Causal Diffusion Policy for State-Ambiguous Manipulation</title>
+  <meta name="description" content="MemoryDP: Memory-Augmented Causal Diffusion Policy for State-Ambiguous Manipulation (IEEE RA-L 2026)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --text: #111827;
+      --body: #374151;
+      --muted: #6b7280;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --bg: #ffffff;
+      --band: #f8fafc;
+      --border: #e5e7eb;
+      --highlight: #eef2ff;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--body);
+      background: var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Bands */
+    .band { padding: 3.25rem 1.5rem; }
+    .band.alt {
+      background: var(--band);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .wrap.narrow { max-width: 820px; }
+
+    /* Hero */
+    .hero {
+      padding: 3.75rem 1.5rem 2.75rem;
+      text-align: center;
+    }
+
+    .venue {
+      display: inline-block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin: 0 auto 1.25rem;
+      max-width: 860px;
+    }
+
+    .authors {
+      font-size: 1.04rem;
+      color: var(--text);
+      margin: 0 0 0.45rem;
+      line-height: 1.85;
+    }
+
+    .author {
+      white-space: nowrap;
+      margin: 0 0.4rem;
+      font-weight: 500;
+    }
+
+    .affiliations {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 0.35rem;
+    }
+
+    .affiliations span {
+      display: inline-block;
+      margin: 0 0.6rem;
+      white-space: nowrap;
+    }
+
+    .notes {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0 0 1.6rem;
+    }
+
+    .links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none;
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid #111827;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); }
+    .btn.secondary { background: #ffffff; color: var(--text); border-color: var(--border); }
+    .btn.soon {
+      background: #f9fafb;
+      color: var(--muted);
+      border: 1px dashed #cbd5e1;
+      cursor: default;
+    }
+    .btn.soon:hover { opacity: 1; transform: none; }
+
+    /* Headings */
+    h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      text-align: center;
+      margin: 0 0 1.25rem;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 2rem 0 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    h3 .sub {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .lead {
+      max-width: 780px;
+      margin: 0 auto 1.65rem;
+      text-align: center;
+      font-size: 0.96rem;
+      color: var(--muted);
+    }
+
+    /* Figures */
+    figure {
+      margin: 0;
+    }
+
+    figure + figure { margin-top: 2rem; }
+
+    .fig-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      padding: 0.65rem;
+    }
+
+    figcaption {
+      margin-top: 0.7rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    figcaption strong { color: var(--text); }
+
+    /* Teaser */
+    .teaser-wrap {
+      margin-top: 2.25rem;
+      text-align: left;
+    }
+
+    /* Abstract */
+    .abstract {
+      font-size: 0.98rem;
+      line-height: 1.75;
+      text-align: justify;
+      margin: 0;
+    }
+
+    /* Video Grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .video-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .video-card.centered {
+      grid-column: 1 / -1;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .video-card video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      background: #0f172a;
+    }
+
+    .video-meta {
+      padding: 0.8rem 1rem 0.95rem;
+    }
+
+    .video-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .video-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .video-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      margin-top: 1.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    thead th {
+      background: var(--band);
+      color: var(--text);
+      font-weight: 600;
+      padding: 0.55rem 0.35rem;
+      border-bottom: 1px solid var(--border);
+      line-height: 1.3;
+    }
+
+    tbody td {
+      padding: 0.52rem 0.35rem;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    td.left, th.left { text-align: left; padding-left: 0.8rem; padding-right: 0.5rem; }
+    td.split, th.split { border-left: 1.5px solid var(--border); }
+    tr.ours td { background: var(--highlight); font-weight: 600; color: var(--text); }
+    tr.group td {
+      background: #f8fafc;
+      font-weight: 600;
+      font-style: italic;
+      text-align: left;
+      padding-left: 0.9rem;
+      color: var(--muted);
+    }
+    tr.sep td { border-top: 1.5px solid var(--border); }
+
+    .table-cap {
+      margin: 0.55rem 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* BibTeX */
+    .bibtex {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      overflow-x: auto;
+    }
+
+    .bibtex pre {
+      margin: 0;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 7px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    footer {
+      padding: 2rem 1.5rem 2.75rem;
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 760px) {
+      .video-grid { grid-template-columns: 1fr; }
+      .video-card.centered { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero & Teaser -->
+  <header class="hero">
+    <div class="wrap">
+      <div class="venue">IEEE Robotics and Automation Letters (RA-L), 2026</div>
+      <h1>MemoryDP: Memory-Augmented Causal Diffusion Policy for State-Ambiguous Manipulation</h1>
+
+      <p class="authors">
+        <span class="author">Zhiwei Yang<sup>1,2,3</sup></span>
+        <span class="author">Qingda Hu<sup>1,3</sup></span>
+        <span class="author">Ke Wu<sup>1,3</sup></span>
+        <span class="author">Ziheng Qiu<sup>1</sup></span>
+        <span class="author">Shanshuai Yuan<sup>1,3</sup></span>
+        <span class="author">Jieru Zhao<sup>4</sup></span>
+        <span class="author">Wenchao Ding<sup>1,3,*</sup></span>
+      </p>
+
+      <p class="affiliations">
+        <span><sup>1</sup>Fudan University</span>
+        <span><sup>2</sup>Shanghai Innovation Institute</span>
+        <span><sup>3</sup>TARS Robotics</span>
+        <span><sup>4</sup>Shanghai Jiao Tong University</span>
+      </p>
+
+      <p class="notes"><sup>*</sup>Corresponding author</p>
+
+      <div class="links">
+        <a class="btn primary" href="https://ieeexplore.ieee.org/document/11843945" target="_blank" rel="noopener">IEEE Xplore</a>
+        <a class="btn secondary" href="https://arxiv.org/abs/2612.20459" target="_blank" rel="noopener">arXiv</a>
+        <a class="btn primary" href="https://github.com/MemoryDP/MemoryDP" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          Code
+        </a>
+        <a class="btn secondary" href="https://huggingface.co/datasets/MemoryDP/SABench" target="_blank" rel="noopener">SABench Dataset</a>
+        <a class="btn secondary" href="https://huggingface.co/MemoryDP/MemoryDP" target="_blank" rel="noopener">Checkpoints</a>
+        <a class="btn secondary" href="#real-world">Real-World Videos</a>
+        <a class="btn secondary" href="#bibtex">BibTeX</a>
+      </div>
+
+      <figure class="teaser-wrap">
+        <img class="fig-img" src="assets/teaser.png" alt="MemoryDP Overview" />
+        <figcaption>
+          <strong>Overview.</strong> MemoryDP organizes observation history into <em>anchor</em>, <em>working</em>, and <em>episodic</em> memory stores to disambiguate visually recurring states, achieving <strong>80.0%</strong> on RMBench and <strong>96.8%</strong> on SABench.
+        </figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <!-- Abstract -->
+  <section class="band alt" id="abstract">
+    <div class="wrap narrow">
+      <h2>Abstract</h2>
+      <p class="abstract">
+        Modern visuomotor policies have made rapid progress in robotic manipulation, but typically rely on short-term observations and struggle to capture non-Markovian dependencies. This limitation becomes critical in state-ambiguous manipulation, where visually recurring observations appear at different task phases and require different subsequent actions. We propose <strong>MemoryDP</strong>, a memory-augmented causal diffusion policy that organizes observation history into anchor, working, and episodic memory stores and conditions causal action denoising jointly on retrieved memory tokens and a historical-action prefix. To evaluate this disambiguation capability, we further introduce <strong>SABench</strong>, a controlled simulation benchmark that evaluates history-based disambiguation under recurring observations without relying on color, digit, or language recognition. Experiments spanning simulation and real-world robotic tasks show that MemoryDP outperforms representative baselines, while detailed ablations quantify how individual memory stores and key design choices affect performance, providing empirical insights for memory-aware visuomotor policy design.
+      </p>
+    </div>
+  </section>
+
+  <!-- Real-World Rollouts -->
+  <section class="band" id="real-world">
+    <div class="wrap">
+      <h2>Real-World Experiments</h2>
+      <p class="lead">
+        Autonomous RGB-only MemoryDP rollouts across five memory-dependent tasks on two real robot platforms.
+      </p>
+
+      <h3>
+        <span>AgileX Piper</span>
+        <span class="sub">Average: 88.2% (vs. PAM 76.9%, CDP 66.9%)</span>
+      </h3>
+      <div class="video-grid">
+        <div class="video-card">
+          <video controls muted loop playsinline preload="metadata">
+            <source src="assets/videos/piper_cup_recall.mp4" type="video/mp4" />
+          </video>
+          <div class="video-meta">
+            <div class="video-top">
+              <span class="video-title">Cup Location Recall</span>
+              <span class="pill">87.5% · 2.5×</span>
+            </div>
+            <p class="video-desc">Tap the blue button, then recall and tap whichever button the removed cup originally covered.</p>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <video controls muted loop playsinline preload="metadata">
+            <source src="assets/videos/piper_button_tapping.mp4" type="video/mp4" />
+          </video>
+          <div class="video-meta">
+            <div class="video-top">
+              <span class="video-title">Sequential Button Tapping</span>
+              <span class="pill">88.8% · 2.5×</span>
+            </div>
+            <p class="video-desc">Tap blue → red → blue → green; identical views recur when returning to the blue button.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>
+        <span>AgileX NERO</span>
+        <span class="sub">Average: 71.7% (vs. PAM 41.7%, CDP 25.0%)</span>
+      </h3>
+      <div class="video-grid">
+        <div class="video-card">
+          <video controls muted loop playsinline preload="metadata">
+            <source src="assets/videos/nero_shell_game.mp4" type="video/mp4" />
+          </video>
+          <div class="video-meta">
+            <div class="video-top">
+              <span class="video-title">Shell Game (Case 1 | Case 2)</span>
+              <span class="pill">85.0% · 1×</span>
+            </div>
+            <p class="video-desc">Track a hidden block across human cup swaps and lift the correct cup in both cases.</p>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <video controls muted loop playsinline preload="metadata">
+            <source src="assets/videos/nero_observe_and_repeat.mp4" type="video/mp4" />
+          </video>
+          <div class="video-meta">
+            <div class="video-top">
+              <span class="video-title">Observe and Repeat (Case 1 | Case 2)</span>
+              <span class="pill">90.0% · 1×</span>
+            </div>
+            <p class="video-desc">Observe a human button-pressing sequence and reproduce the exact order.</p>
+          </div>
+        </div>
+
+        <div class="video-card centered">
+          <video controls muted loop playsinline preload="metadata">
+            <source src="assets/videos/nero_look_and_press.mp4" type="video/mp4" />
+          </video>
+          <div class="video-meta">
+            <div class="video-top">
+              <span class="video-title">Look and Press</span>
+              <span class="pill">40.0% · 1× / 2.5×</span>
+            </div>
+            <p class="video-desc">Press the right button as many times as the digit on the card, then press the left button to finish.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="max-width: 680px; margin: 2rem auto 0;">
+        <table>
+          <thead>
+            <tr>
+              <th class="left">Real-World Task</th>
+              <th>CDP</th>
+              <th>PAM</th>
+              <th>MemoryDP (Ours)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="4">AgileX Piper (subtask mean, %)</td></tr>
+            <tr><td class="left">Sequential Button Tapping</td><td>76.3</td><td>78.8</td><td><strong>88.8</strong></td></tr>
+            <tr><td class="left">Cup Location Recall</td><td>57.5</td><td>75.0</td><td><strong>87.5</strong></td></tr>
+            <tr class="ours"><td class="left">Average</td><td>66.9</td><td>76.9</td><td>88.2</td></tr>
+            <tr class="group"><td colspan="4">AgileX NERO (full-task success, %)</td></tr>
+            <tr><td class="left">Look and Press</td><td>0.0</td><td>0.0</td><td><strong>40.0</strong></td></tr>
+            <tr><td class="left">Shell Game</td><td>35.0</td><td>60.0</td><td><strong>85.0</strong></td></tr>
+            <tr><td class="left">Observe and Repeat</td><td>40.0</td><td>65.0</td><td><strong>90.0</strong></td></tr>
+            <tr class="ours"><td class="left">Average</td><td>25.0</td><td>41.7</td><td>71.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-cap">Real-world success rates (%) across AgileX Piper and AgileX NERO platforms.</p>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section class="band alt" id="method">
+    <div class="wrap">
+      <h2>Method</h2>
+      <p class="lead">
+        At each step, the encoded observation independently queries pre-update anchor, working, and episodic stores, conditioning causal action denoising jointly with a rolling historical-action prefix at constant memory cost (14.5M params, 2.87 GFLOPs).
+      </p>
+
+      <figure>
+        <img class="fig-img" src="assets/pipeline.png" alt="MemoryDP Policy Architecture" />
+        <figcaption>
+          <strong>Policy Architecture.</strong> RGB images (MemoryDP) or XYZ point clouds (MemoryDP3) are fused with proprioception to retrieve tokens from three complementary memory stores before causal diffusion denoising.
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img class="fig-img" src="assets/memory.png" alt="Structured Memory Organization" />
+        <figcaption>
+          <strong>Memory Update.</strong> Anchor memory pins the initial reference frame; working memory keeps a recent FIFO window; overflowing tokens undergo subsampling-gated causal compression and adjacent cosine-similarity merging in the fixed-capacity episodic bank.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- SABench & Simulation Results -->
+  <section class="band" id="sabench">
+    <div class="wrap">
+      <h2>SABench &amp; Simulation Results</h2>
+      <p class="lead">
+        Guided by Temporal Disambiguation Complexity (TDC), SABench evaluates history-based disambiguation across four controlled tasks under clean and domain-randomized scenes without relying on color, digit, or language recognition.
+      </p>
+
+      <figure>
+        <img class="fig-img" src="assets/sabench_tasks.png" alt="SABench Task Overview" />
+        <figcaption>
+          <strong>SABench Tasks.</strong> Red boxes mark recurring visually identical observations that require distinct phase-dependent actions.
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="left" rowspan="2">Method</th>
+              <th colspan="6">RMBench M(1) (%)</th>
+              <th class="split" colspan="5">SABench (%)</th>
+            </tr>
+            <tr>
+              <th>Observe &amp;<br>Pick Up</th>
+              <th>Put Back<br>Block</th>
+              <th>Rearrange<br>Blocks</th>
+              <th>Swap<br>T</th>
+              <th>Swap<br>Blocks</th>
+              <th>Avg.</th>
+              <th class="split">Put Back<br>Opposite</th>
+              <th>Block Mat<br>Branch</th>
+              <th>Rearrange<br>Cycle</th>
+              <th>Swap T<br>Restore</th>
+              <th>Avg.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="left">DP3</td><td>5</td><td>14</td><td>51</td><td>9</td><td>9</td><td>17.6</td><td class="split">0</td><td>0</td><td>12</td><td>1</td><td>3.3</td></tr>
+            <tr><td class="left">CDP3</td><td>1</td><td>35</td><td>83</td><td>15</td><td>13</td><td>29.4</td><td class="split">0</td><td>0</td><td>31</td><td>3</td><td>8.5</td></tr>
+            <tr><td class="left">Mem-0</td><td>2</td><td>91</td><td>72</td><td>40</td><td>72</td><td>55.4</td><td class="split">0</td><td>0</td><td>0</td><td>8</td><td>2.0</td></tr>
+            <tr><td class="left">PAM</td><td>4</td><td>67</td><td>81</td><td>42</td><td>17</td><td>42.2</td><td class="split">10</td><td>36</td><td>67</td><td>0</td><td>28.3</td></tr>
+            <tr><td class="left">MemoryVLA (Qwen-OFT)</td><td><strong>6</strong></td><td><strong>100</strong></td><td>64</td><td>80</td><td>0</td><td>50.0</td><td class="split">0</td><td>0</td><td>1</td><td>0</td><td>0.3</td></tr>
+            <tr><td class="left">VPWEM</td><td>4</td><td>11</td><td>24</td><td>35</td><td>12</td><td>17.2</td><td class="split">0</td><td>0</td><td>3</td><td>4</td><td>1.8</td></tr>
+            <tr><td class="left">MemoryDP (Ours)</td><td>3</td><td>59</td><td>98</td><td>97</td><td>38</td><td>59.0</td><td class="split">20</td><td>47</td><td>39</td><td>21</td><td>31.8</td></tr>
+            <tr class="ours"><td class="left">MemoryDP3 (Ours)</td><td>3</td><td>100</td><td>100</td><td>98</td><td>99</td><td>80.0</td><td class="split">100</td><td>100</td><td>100</td><td>87</td><td>96.8</td></tr>
+            <tr class="sep"><td class="left">MemoryDP3 (r)</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td class="split">94</td><td>79</td><td>79</td><td>4</td><td>64.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-cap">Simulation success rates (%) over 100 rollouts per task. (r) denotes domain-randomized training and evaluation on SABench.</p>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="band alt" id="bibtex">
+    <div class="wrap narrow">
+      <h2>BibTeX</h2>
+      <div class="bibtex">
+        <button class="copy-btn" type="button" onclick="copyBibtex(this)">Copy</button>
+        <pre id="bibtex-code">@article{yang2026memorydp,
+  title={MemoryDP: Memory-Augmented Causal Diffusion Policy for State-Ambiguous Manipulation},
+  author={Yang, Zhiwei and Hu, Qingda and Wu, Ke and Qiu, Ziheng and Yuan, Shanshuai and Zhao, Jieru and Ding, Wenchao},
+  journal={IEEE Robotics and Automation Letters},
+  pages={1--8},
+  year={2026},
+  doi={10.1109/LRA.2026.3762823}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    MemoryDP &middot; IEEE RA-L 2026
+  </footer>
+
+  <script>
+    function copyBibtex(button) {
+      navigator.clipboard.writeText(document.getElementById('bibtex-code').innerText).then(() => {
+        const label = button.textContent;
+        button.textContent = 'Copied!';
+        setTimeout(() => { button.textContent = label; }, 1600);
+      });
+    }
+  </script>
+</body>
+</html>
